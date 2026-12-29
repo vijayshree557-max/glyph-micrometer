@@ -4,27 +4,129 @@ const titleScreen = document.getElementById("titleScreen");
 const completeScreen = document.getElementById("completeScreen");
 const startBtn = document.getElementById("startBtn");
 const replayBtn = document.getElementById("replayBtn");
+const phaseEl = document.getElementById("phase");
 const progressEl = document.getElementById("progress");
 const scoreEl = document.getElementById("score");
 const precisionEl = document.getElementById("precision");
+const completeEyebrowEl = document.getElementById("completeEyebrow");
+const completeTitleEl = document.getElementById("completeTitle");
 const finalScoreEl = document.getElementById("finalScore");
 const finalPrecisionEl = document.getElementById("finalPrecision");
 
-const CHALLENGE_GOAL = 5;
-
 const GLYPHS = ["Δ", "Ω", "Σ", "Φ", "Ψ", "Λ", "Θ", "Ξ"];
 
-const PLATFORMS = [
-  { x: 70, y: 410, w: 660, h: 36 },
-  { x: 130, y: 315, w: 180, h: 20 },
-  { x: 470, y: 295, w: 190, h: 20 },
-  { x: 290, y: 205, w: 210, h: 20 },
-];
-
-const OBSTACLES = [
-  { x: 350, y: 362, w: 28, h: 48 },
-  { x: 205, y: 275, w: 24, h: 40 },
-  { x: 550, y: 255, w: 24, h: 40 },
+const PHASES = [
+  {
+    goal: 3,
+    platforms: [
+      { x: 70, y: 410, w: 660, h: 36 },
+      { x: 260, y: 310, w: 280, h: 20 },
+    ],
+    obstacles: [],
+  },
+  {
+    goal: 3,
+    platforms: [
+      { x: 70, y: 410, w: 660, h: 36 },
+      { x: 130, y: 315, w: 200, h: 20 },
+      { x: 470, y: 315, w: 200, h: 20 },
+    ],
+    obstacles: [{ x: 388, y: 366, w: 24, h: 44 }],
+  },
+  {
+    goal: 4,
+    platforms: [
+      { x: 70, y: 410, w: 660, h: 36 },
+      { x: 120, y: 320, w: 180, h: 20 },
+      { x: 310, y: 245, w: 180, h: 20 },
+      { x: 500, y: 320, w: 180, h: 20 },
+    ],
+    obstacles: [
+      { x: 280, y: 366, w: 24, h: 44 },
+      { x: 496, y: 366, w: 24, h: 44 },
+    ],
+  },
+  {
+    goal: 4,
+    platforms: [
+      { x: 70, y: 410, w: 660, h: 36 },
+      { x: 130, y: 315, w: 180, h: 20 },
+      { x: 470, y: 295, w: 190, h: 20 },
+      { x: 290, y: 205, w: 210, h: 20 },
+    ],
+    obstacles: [
+      { x: 350, y: 362, w: 28, h: 48 },
+      { x: 205, y: 275, w: 24, h: 40 },
+      { x: 550, y: 255, w: 24, h: 40 },
+    ],
+  },
+  {
+    goal: 5,
+    platforms: [
+      { x: 70, y: 410, w: 260, h: 36 },
+      { x: 470, y: 410, w: 260, h: 36 },
+      { x: 220, y: 315, w: 150, h: 20 },
+      { x: 430, y: 315, w: 150, h: 20 },
+      { x: 310, y: 215, w: 180, h: 20 },
+    ],
+    obstacles: [
+      { x: 200, y: 366, w: 24, h: 44 },
+      { x: 576, y: 366, w: 24, h: 44 },
+      { x: 388, y: 175, w: 24, h: 40 },
+    ],
+  },
+  {
+    goal: 5,
+    platforms: [
+      { x: 70, y: 410, w: 660, h: 36 },
+      { x: 110, y: 325, w: 130, h: 20 },
+      { x: 290, y: 260, w: 130, h: 20 },
+      { x: 470, y: 195, w: 130, h: 20 },
+      { x: 590, y: 310, w: 130, h: 20 },
+    ],
+    obstacles: [
+      { x: 230, y: 364, w: 26, h: 46 },
+      { x: 410, y: 364, w: 26, h: 46 },
+      { x: 345, y: 220, w: 22, h: 40 },
+      { x: 525, y: 155, w: 22, h: 40 },
+    ],
+  },
+  {
+    goal: 6,
+    platforms: [
+      { x: 70, y: 410, w: 200, h: 36 },
+      { x: 310, y: 410, w: 180, h: 36 },
+      { x: 530, y: 410, w: 200, h: 36 },
+      { x: 150, y: 300, w: 140, h: 20 },
+      { x: 330, y: 225, w: 140, h: 20 },
+      { x: 510, y: 300, w: 140, h: 20 },
+    ],
+    obstacles: [
+      { x: 210, y: 260, w: 22, h: 40 },
+      { x: 389, y: 185, w: 22, h: 40 },
+      { x: 568, y: 260, w: 22, h: 40 },
+      { x: 389, y: 366, w: 22, h: 44 },
+    ],
+  },
+  {
+    goal: 6,
+    platforms: [
+      { x: 70, y: 410, w: 180, h: 36 },
+      { x: 550, y: 410, w: 180, h: 36 },
+      { x: 170, y: 320, w: 120, h: 20 },
+      { x: 510, y: 320, w: 120, h: 20 },
+      { x: 340, y: 255, w: 120, h: 20 },
+      { x: 190, y: 175, w: 120, h: 20 },
+      { x: 490, y: 175, w: 120, h: 20 },
+    ],
+    obstacles: [
+      { x: 220, y: 280, w: 22, h: 40 },
+      { x: 558, y: 280, w: 22, h: 40 },
+      { x: 389, y: 215, w: 22, h: 40 },
+      { x: 240, y: 135, w: 22, h: 40 },
+      { x: 538, y: 135, w: 22, h: 40 },
+    ],
+  },
 ];
 
 const DIAL = {
@@ -41,6 +143,7 @@ const FRICTION = 0.86;
 
 const state = {
   running: false,
+  phaseIndex: 0,
   score: 0,
   attempts: 0,
   hits: 0,
@@ -59,8 +162,13 @@ const state = {
   target: null,
 };
 
+function currentPhase() {
+  return PHASES[state.phaseIndex];
+}
+
 function spawnTarget() {
-  const plat = PLATFORMS[Math.floor(Math.random() * PLATFORMS.length)];
+  const platforms = currentPhase().platforms;
+  const plat = platforms[Math.floor(Math.random() * platforms.length)];
   const margin = 30;
   state.target = {
     x: plat.x + margin + Math.random() * Math.max(20, plat.w - margin * 2),
@@ -71,20 +179,25 @@ function spawnTarget() {
 }
 
 function updateHud() {
-  progressEl.textContent = `${state.hits} / ${CHALLENGE_GOAL}`;
+  phaseEl.textContent = `${state.phaseIndex + 1} / ${PHASES.length}`;
+  progressEl.textContent = `${state.hits} / ${currentPhase().goal}`;
   scoreEl.textContent = state.score;
   const pct = state.attempts === 0 ? 100 : Math.round((state.hits / state.attempts) * 100);
   precisionEl.textContent = `${pct}%`;
 }
 
-function startGame() {
+function startPhase(index = 0) {
+  state.phaseIndex = index;
   state.running = true;
-  state.score = 0;
-  state.attempts = 0;
+  if (index === 0) {
+    state.score = 0;
+    state.attempts = 0;
+  }
   state.hits = 0;
   state.dialValue = 0;
-  state.player.x = canvas.width / 2;
-  state.player.y = 380;
+  const startPlat = currentPhase().platforms[0];
+  state.player.x = startPlat.x + startPlat.w / 2;
+  state.player.y = startPlat.y - state.player.radius - 4;
   state.player.vx = 0;
   state.player.vy = 0;
   state.player.onGround = false;
@@ -95,11 +208,22 @@ function startGame() {
   completeScreen.classList.add("hidden");
 }
 
+function startGame() {
+  startPhase(0);
+}
+
 function completeChallenge() {
   state.running = false;
   const pct = state.attempts === 0 ? 100 : Math.round((state.hits / state.attempts) * 100);
   finalScoreEl.textContent = state.score;
   finalPrecisionEl.textContent = `${pct}%`;
+
+  const isLast = state.phaseIndex >= PHASES.length - 1;
+  completeEyebrowEl.textContent = isLast
+    ? "ALL 8 PHASES // COMPLETE"
+    : `PHASE 0${state.phaseIndex + 1} // COMPLETE`;
+  completeTitleEl.textContent = isLast ? "BEGINNER COURSE COMPLETE" : "PHASE CALIBRATED";
+  replayBtn.textContent = isLast ? "PLAY AGAIN" : "NEXT PHASE";
   completeScreen.classList.remove("hidden");
 }
 
@@ -121,7 +245,7 @@ function measureGlyph() {
     state.hits += 1;
     const bonus = Math.max(10, Math.round(100 - dist * 2));
     state.score += bonus;
-    if (state.hits >= CHALLENGE_GOAL) {
+    if (state.hits >= currentPhase().goal) {
       updateHud();
       completeChallenge();
       return;
@@ -151,7 +275,10 @@ window.addEventListener("keyup", (e) => {
 });
 
 startBtn.addEventListener("click", startGame);
-replayBtn.addEventListener("click", startGame);
+replayBtn.addEventListener("click", () => {
+  const next = state.phaseIndex >= PHASES.length - 1 ? 0 : state.phaseIndex + 1;
+  startPhase(next);
+});
 
 function updateDialFromPointer(clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
@@ -238,7 +365,7 @@ function update(dt) {
   // Platform collision detection (landing on top)
   p.onGround = false;
   if (p.vy >= 0) {
-    for (const plat of PLATFORMS) {
+    for (const plat of currentPhase().platforms) {
       const withinX = p.x + p.radius * 0.6 > plat.x && p.x - p.radius * 0.6 < plat.x + plat.w;
       const crossedTop = prevBottom <= plat.y + 4 && p.y + p.radius >= plat.y;
       if (withinX && crossedTop) {
@@ -251,7 +378,7 @@ function update(dt) {
   }
 
   // Obstacle collision detection (AABB vs circle)
-  for (const obs of OBSTACLES) {
+  for (const obs of currentPhase().obstacles) {
     const closestX = Math.max(obs.x, Math.min(p.x, obs.x + obs.w));
     const closestY = Math.max(obs.y, Math.min(p.y, obs.y + obs.h));
     const dx = p.x - closestX;
@@ -306,7 +433,7 @@ function drawSandstoneEnvironment() {
 }
 
 function drawMarblePlatforms() {
-  for (const plat of PLATFORMS) {
+  for (const plat of currentPhase().platforms) {
     const { x: px, y: py, w: pw, h: ph } = plat;
 
     // Platform drop shadow
@@ -337,7 +464,7 @@ function drawMarblePlatforms() {
 }
 
 function drawObstacles() {
-  for (const obs of OBSTACLES) {
+  for (const obs of currentPhase().obstacles) {
     ctx.fillStyle = "#5c3d22";
     ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
     ctx.strokeStyle = "#3b2614";

@@ -11,7 +11,8 @@
     <header class="hud">
       <div class="hud-brand">GLYPH MICROMETER</div>
       <div class="hud-stats">
-        <span>CHALLENGE: <strong id="progress">0 / 5</strong></span>
+        <span>PHASE: <strong id="phase">1 / 8</strong></span>
+        <span>CHALLENGE: <strong id="progress">0 / 3</strong></span>
         <span>SCORE: <strong id="score">0</strong></span>
         <span>PRECISION: <strong id="precision">100%</strong></span>
       </div>
@@ -42,13 +43,13 @@
       </div>
       <div id="completeScreen" class="overlay hidden">
         <div class="panel">
-          <p class="eyebrow">CHALLENGE 01 // COMPLETE</p>
-          <h1>CALIBRATION COMPLETE</h1>
+          <p id="completeEyebrow" class="eyebrow">PHASE 01 // COMPLETE</p>
+          <h1 id="completeTitle">CALIBRATION COMPLETE</h1>
           <p class="subtitle">
             Final Score: <strong id="finalScore">0</strong> &middot;
             Precision: <strong id="finalPrecision">100%</strong>
           </p>
-          <button id="replayBtn" class="btn-primary">PLAY AGAIN</button>
+          <button id="replayBtn" class="btn-primary">NEXT PHASE</button>
         </div>
       </div>
     </main>
