@@ -14,6 +14,18 @@ const PLATFORMS = [
   { x: 290, y: 205, w: 210, h: 20 },
 ];
 
+const OBSTACLES = [
+  { x: 350, y: 362, w: 28, h: 48 },
+  { x: 205, y: 275, w: 24, h: 40 },
+  { x: 550, y: 255, w: 24, h: 40 },
+];
+
+const DIAL = {
+  cx: canvas.width - 68,
+  cy: canvas.height - 68,
+  r: 42,
+};
+
 const GRAVITY = 1250;
 const JUMP_VELOCITY = -560;
 const MOVE_ACCEL = 1900;
@@ -25,6 +37,8 @@ const state = {
   score: 0,
   attempts: 0,
   hits: 0,
+  dialValue: 0, // -1 (left) to +1 (right)
+  draggingDial: false,
   keys: new Set(),
   player: {
     x: canvas.width / 2,
@@ -115,6 +129,39 @@ window.addEventListener("keyup", (e) => {
 
 startBtn.addEventListener("click", startGame);
 
+function updateDialFromPointer(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const mx = (clientX - rect.left) * scaleX;
+  const my = (clientY - rect.top) * scaleY;
+  const ang = Math.atan2(my - DIAL.cy, mx - DIAL.cx);
+  // Map top-hemisphere angle (-PI..0) or full angle to -1..1
+  const norm = Math.max(-1, Math.min(1, Math.cos(ang)));
+  state.dialValue = norm;
+}
+
+canvas.addEventListener("mousedown", (e) => {
+  if (!state.running) return;
+  const rect = canvas.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+  const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+  if (Math.hypot(mx - DIAL.cx, my - DIAL.cy) <= DIAL.r + 12) {
+    state.draggingDial = true;
+    updateDialFromPointer(e.clientX, e.clientY);
+  }
+});
+
+window.addEventListener("mousemove", (e) => {
+  if (state.draggingDial) {
+    updateDialFromPointer(e.clientX, e.clientY);
+  }
+});
+
+window.addEventListener("mouseup", () => {
+  state.draggingDial = false;
+});
+
 let lastTime = performance.now();
 
 function update(dt) {
@@ -122,10 +169,17 @@ function update(dt) {
 
   const p = state.player;
 
-  // Smooth horizontal acceleration & friction
+  // Dial rotation with Q / E
+  if (state.keys.has("q")) state.dialValue = Math.max(-1, state.dialValue - 1.8 * dt);
+  if (state.keys.has("e")) state.dialValue = Math.min(1, state.dialValue + 1.8 * dt);
+
+  // Smooth horizontal acceleration & friction (keyboard + dial guide)
   let moveDir = 0;
   if (state.keys.has("a") || state.keys.has("arrowleft")) moveDir -= 1;
   if (state.keys.has("d") || state.keys.has("arrowright")) moveDir += 1;
+  if (moveDir === 0 && Math.abs(state.dialValue) > 0.08) {
+    moveDir = state.dialValue;
+  }
 
   if (moveDir !== 0) {
     p.vx += moveDir * MOVE_ACCEL * dt;
@@ -168,6 +222,30 @@ function update(dt) {
         p.vy = 0;
         p.onGround = true;
         break;
+      }
+    }
+  }
+
+  // Obstacle collision detection (AABB vs circle)
+  for (const obs of OBSTACLES) {
+    const closestX = Math.max(obs.x, Math.min(p.x, obs.x + obs.w));
+    const closestY = Math.max(obs.y, Math.min(p.y, obs.y + obs.h));
+    const dx = p.x - closestX;
+    const dy = p.y - closestY;
+    const dist = Math.hypot(dx, dy);
+    if (dist < p.radius && dist > 0) {
+      const overlap = p.radius - dist;
+      const nx = dx / dist;
+      const ny = dy / dist;
+      p.x += nx * overlap;
+      p.y += ny * overlap;
+      if (Math.abs(nx) > Math.abs(ny)) {
+        p.vx = -p.vx * 0.4;
+      } else if (ny < 0) {
+        p.vy = 0;
+        p.onGround = true;
+      } else {
+        p.vy = 0;
       }
     }
   }
@@ -234,10 +312,18 @@ function drawMarblePlatforms() {
   }
 }
 
+function drawObstacles() {
+  for (const obs of OBSTACLES) {
+    ctx.fillStyle = "#5c3d22";
+    ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+    ctx.strokeStyle = "#3b2614";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(obs.x, obs.y, obs.w, obs.h);
+  }
+}
+
 function drawMicrometerDial() {
-  const cx = canvas.width - 68;
-  const cy = canvas.height - 68;
-  const r = 42;
+  const { cx, cy, r } = DIAL;
 
   // Dial housing
   ctx.fillStyle = "#1e293b";
@@ -261,13 +347,8 @@ function drawMicrometerDial() {
     ctx.stroke();
   }
 
-  // Needle angle reflects distance to target
-  let ratio = 0;
-  if (state.target) {
-    const dist = Math.hypot(state.player.x - state.target.x, state.player.y - state.target.y);
-    ratio = Math.max(0, Math.min(1, 1 - dist / 450));
-  }
-  const needleAngle = -Math.PI * 0.75 + ratio * Math.PI * 1.5;
+  // Needle angle reflects dialValue (-1..1)
+  const needleAngle = -Math.PI / 2 + state.dialValue * (Math.PI * 0.65);
 
   ctx.strokeStyle = "#dc2626";
   ctx.lineWidth = 2.5;
@@ -291,6 +372,7 @@ function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawSandstoneEnvironment();
   drawMarblePlatforms();
+  drawObstacles();
 
   if (state.target) {
     const t = state.target;
