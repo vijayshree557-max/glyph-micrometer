@@ -7,6 +7,19 @@ const precisionEl = document.getElementById("precision");
 
 const GLYPHS = ["Δ", "Ω", "Σ", "Φ", "Ψ", "Λ", "Θ", "Ξ"];
 
+const PLATFORMS = [
+  { x: 70, y: 410, w: 660, h: 36 },
+  { x: 130, y: 315, w: 180, h: 20 },
+  { x: 470, y: 295, w: 190, h: 20 },
+  { x: 290, y: 205, w: 210, h: 20 },
+];
+
+const GRAVITY = 1250;
+const JUMP_VELOCITY = -560;
+const MOVE_ACCEL = 1900;
+const MAX_SPEED = 300;
+const FRICTION = 0.86;
+
 const state = {
   running: false,
   score: 0,
@@ -15,20 +28,23 @@ const state = {
   keys: new Set(),
   player: {
     x: canvas.width / 2,
-    y: canvas.height / 2,
-    radius: 18,
-    speed: 260,
+    y: 380,
+    vx: 0,
+    vy: 0,
+    radius: 16,
+    onGround: false,
     pulse: 0,
   },
   target: null,
 };
 
 function spawnTarget() {
-  const margin = 60;
+  const plat = PLATFORMS[Math.floor(Math.random() * PLATFORMS.length)];
+  const margin = 30;
   state.target = {
-    x: margin + Math.random() * (canvas.width - margin * 2),
-    y: margin + Math.random() * (canvas.height - margin * 2),
-    radius: 22,
+    x: plat.x + margin + Math.random() * Math.max(20, plat.w - margin * 2),
+    y: plat.y - 26,
+    radius: 20,
     glyph: GLYPHS[Math.floor(Math.random() * GLYPHS.length)],
   };
 }
@@ -45,7 +61,10 @@ function startGame() {
   state.attempts = 0;
   state.hits = 0;
   state.player.x = canvas.width / 2;
-  state.player.y = canvas.height / 2;
+  state.player.y = 380;
+  state.player.vx = 0;
+  state.player.vy = 0;
+  state.player.onGround = false;
   state.player.pulse = 0;
   spawnTarget();
   updateHud();
@@ -101,25 +120,67 @@ let lastTime = performance.now();
 function update(dt) {
   if (!state.running) return;
 
-  let vx = 0;
-  let vy = 0;
-  if (state.keys.has("w") || state.keys.has("arrowup")) vy -= 1;
-  if (state.keys.has("s") || state.keys.has("arrowdown")) vy += 1;
-  if (state.keys.has("a") || state.keys.has("arrowleft")) vx -= 1;
-  if (state.keys.has("d") || state.keys.has("arrowright")) vx += 1;
+  const p = state.player;
 
-  if (vx !== 0 || vy !== 0) {
-    const len = Math.hypot(vx, vy);
-    state.player.x += (vx / len) * state.player.speed * dt;
-    state.player.y += (vy / len) * state.player.speed * dt;
+  // Smooth horizontal acceleration & friction
+  let moveDir = 0;
+  if (state.keys.has("a") || state.keys.has("arrowleft")) moveDir -= 1;
+  if (state.keys.has("d") || state.keys.has("arrowright")) moveDir += 1;
+
+  if (moveDir !== 0) {
+    p.vx += moveDir * MOVE_ACCEL * dt;
+    p.vx = Math.max(-MAX_SPEED, Math.min(MAX_SPEED, p.vx));
+  } else {
+    p.vx *= Math.pow(FRICTION, dt * 60);
+    if (Math.abs(p.vx) < 2) p.vx = 0;
   }
 
-  const r = state.player.radius;
-  state.player.x = Math.max(r, Math.min(canvas.width - r, state.player.x));
-  state.player.y = Math.max(r, Math.min(canvas.height - r, state.player.y));
+  // Jump when grounded
+  if ((state.keys.has("w") || state.keys.has("arrowup")) && p.onGround) {
+    p.vy = JUMP_VELOCITY;
+    p.onGround = false;
+  }
 
-  if (state.player.pulse > 0) {
-    state.player.pulse = Math.max(0, state.player.pulse - dt * 3);
+  // Gravity
+  p.vy += GRAVITY * dt;
+
+  const prevBottom = p.y + p.radius;
+  p.x += p.vx * dt;
+  p.y += p.vy * dt;
+
+  // Horizontal bounds
+  if (p.x - p.radius < 0) {
+    p.x = p.radius;
+    p.vx = 0;
+  } else if (p.x + p.radius > canvas.width) {
+    p.x = canvas.width - p.radius;
+    p.vx = 0;
+  }
+
+  // Platform collision detection (landing on top)
+  p.onGround = false;
+  if (p.vy >= 0) {
+    for (const plat of PLATFORMS) {
+      const withinX = p.x + p.radius * 0.6 > plat.x && p.x - p.radius * 0.6 < plat.x + plat.w;
+      const crossedTop = prevBottom <= plat.y + 4 && p.y + p.radius >= plat.y;
+      if (withinX && crossedTop) {
+        p.y = plat.y - p.radius;
+        p.vy = 0;
+        p.onGround = true;
+        break;
+      }
+    }
+  }
+
+  // Floor safety bound
+  if (p.y + p.radius > canvas.height) {
+    p.y = canvas.height - p.radius;
+    p.vy = 0;
+    p.onGround = true;
+  }
+
+  if (p.pulse > 0) {
+    p.pulse = Math.max(0, p.pulse - dt * 3);
   }
 }
 
@@ -142,38 +203,35 @@ function drawSandstoneEnvironment() {
   }
 }
 
-function drawMarblePlatform() {
-  const px = 70;
-  const py = 55;
-  const pw = canvas.width - 140;
-  const ph = canvas.height - 110;
+function drawMarblePlatforms() {
+  for (const plat of PLATFORMS) {
+    const { x: px, y: py, w: pw, h: ph } = plat;
 
-  // Platform drop shadow
-  ctx.fillStyle = "rgba(43, 33, 24, 0.35)";
-  ctx.fillRect(px + 6, py + 8, pw, ph);
+    // Platform drop shadow
+    ctx.fillStyle = "rgba(43, 33, 24, 0.35)";
+    ctx.fillRect(px + 4, py + 6, pw, ph);
 
-  // Marble base
-  const mGrad = ctx.createLinearGradient(px, py, px + pw, py + ph);
-  mGrad.addColorStop(0, "#f5f3ef");
-  mGrad.addColorStop(0.5, "#e7e2d8");
-  mGrad.addColorStop(1, "#d8d0c3");
-  ctx.fillStyle = mGrad;
-  ctx.fillRect(px, py, pw, ph);
+    // Marble base
+    const mGrad = ctx.createLinearGradient(px, py, px + pw, py + ph);
+    mGrad.addColorStop(0, "#f5f3ef");
+    mGrad.addColorStop(0.5, "#e7e2d8");
+    mGrad.addColorStop(1, "#d8d0c3");
+    ctx.fillStyle = mGrad;
+    ctx.fillRect(px, py, pw, ph);
 
-  // Marble veins
-  ctx.strokeStyle = "rgba(130, 122, 110, 0.22)";
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(px + 30, py + 40);
-  ctx.bezierCurveTo(px + 180, py + 90, px + 260, py + 20, px + 440, py + 120);
-  ctx.moveTo(px + 120, py + ph - 40);
-  ctx.bezierCurveTo(px + 280, py + ph - 110, px + 420, py + ph - 30, px + pw - 40, py + ph - 90);
-  ctx.stroke();
+    // Marble vein
+    ctx.strokeStyle = "rgba(130, 122, 110, 0.24)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(px + 14, py + ph * 0.45);
+    ctx.quadraticCurveTo(px + pw * 0.5, py + ph * 0.85, px + pw - 14, py + ph * 0.35);
+    ctx.stroke();
 
-  // Platform border
-  ctx.strokeStyle = "#8c7a66";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(px, py, pw, ph);
+    // Platform border
+    ctx.strokeStyle = "#8c7a66";
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(px, py, pw, ph);
+  }
 }
 
 function drawMicrometerDial() {
@@ -232,7 +290,7 @@ function drawMicrometerDial() {
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawSandstoneEnvironment();
-  drawMarblePlatform();
+  drawMarblePlatforms();
 
   if (state.target) {
     const t = state.target;
@@ -250,23 +308,22 @@ function draw() {
   }
 
   const p = state.player;
-  ctx.strokeStyle = p.pulse > 0 ? "#16a34a" : "#0284c7";
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.arc(p.x, p.y, p.radius + p.pulse * 8, 0, Math.PI * 2);
-  ctx.stroke();
+  const sphereGrad = ctx.createRadialGradient(
+    p.x - p.radius * 0.35,
+    p.y - p.radius * 0.35,
+    2,
+    p.x,
+    p.y,
+    p.radius
+  );
+  sphereGrad.addColorStop(0, "#e0f2fe");
+  sphereGrad.addColorStop(0.6, p.pulse > 0 ? "#22c55e" : "#0284c7");
+  sphereGrad.addColorStop(1, "#0c4a6e");
 
-  // Crosshair ticks
+  ctx.fillStyle = sphereGrad;
   ctx.beginPath();
-  ctx.moveTo(p.x - p.radius - 6, p.y);
-  ctx.lineTo(p.x - p.radius + 4, p.y);
-  ctx.moveTo(p.x + p.radius - 4, p.y);
-  ctx.lineTo(p.x + p.radius + 6, p.y);
-  ctx.moveTo(p.x, p.y - p.radius - 6);
-  ctx.lineTo(p.x, p.y - p.radius + 4);
-  ctx.moveTo(p.x, p.y + p.radius - 4);
-  ctx.lineTo(p.x, p.y + p.radius + 6);
-  ctx.stroke();
+  ctx.arc(p.x, p.y, p.radius + p.pulse * 4, 0, Math.PI * 2);
+  ctx.fill();
 
   drawMicrometerDial();
 }
