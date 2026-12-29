@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glyph Micrometer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="hud">
+      <div class="hud-brand">GLYPH MICROMETER</div>
+      <div class="hud-stats">
+        <span>SCORE: <strong id="score">0</strong></span>
+        <span>PRECISION: <strong id="precision">100%</strong></span>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <canvas id="gameCanvas" width="800" height="500"></canvas>
+
+      <div id="titleScreen" class="overlay">
+        <div class="panel">
+          <p class="eyebrow">CALIBRATION PROTOCOL // v1.0</p>
+          <h1>GLYPH MICROMETER</h1>
+          <p class="subtitle">
+            Align the micrometer reticle with incoming glyphs and lock in measurements.
+          </p>
+          <button id="startBtn" class="btn-primary">START GAME</button>
+          <div class="controls-box">
+            <h2>PLAYER CONTROLS</h2>
+            <ul>
+              <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>Arrows</kbd> — Move reticle</li>
+              <li><kbd>Space</kbd> — Measure / Lock glyph</li>
+              <li><kbd>Esc</kbd> — Return to title</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
