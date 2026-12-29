@@ -10,6 +10,7 @@ const titleBtn = document.getElementById("titleBtn");
 const levelEl = document.getElementById("level");
 const phaseEl = document.getElementById("phase");
 const progressEl = document.getElementById("progress");
+const tideEl = document.getElementById("tide");
 const scoreEl = document.getElementById("score");
 const precisionEl = document.getElementById("precision");
 const unlockedCountEl = document.getElementById("unlockedCount");
@@ -297,6 +298,9 @@ const state = {
   score: 0,
   attempts: 0,
   hits: 0,
+  tideTime: 0,
+  tideY: canvas.height,
+  tideCurrent: 0,
   dialValue: 0, // -1 (left) to +1 (right)
   draggingDial: false,
   keys: new Set(),
@@ -558,11 +562,28 @@ function update(dt) {
 
   const p = state.player;
 
-  // Update moving platforms
+  // Update changing tide (oscillates between y=465 and y=335)
+  state.tideTime += dt;
+  const tideWave = Math.sin(state.tideTime * 0.55);
+  const tideSlope = Math.cos(state.tideTime * 0.55);
+  state.tideY = 400 - tideWave * 65;
+  state.tideCurrent = tideSlope * 95;
+
+  if (tideWave > 0.45) {
+    tideEl.textContent = "HIGH";
+  } else if (tideWave < -0.45) {
+    tideEl.textContent = "LOW";
+  } else {
+    tideEl.textContent = tideSlope > 0 ? "RISING" : "EBBING";
+  }
+
+  // Update moving platforms (slowed when submerged in tide)
   for (const plat of currentPhase().platforms) {
     plat.dx = 0;
     if (plat.vx) {
-      const nextX = plat.x + plat.vx * dt;
+      const submerged = plat.y + plat.h > state.tideY;
+      const speedFactor = submerged ? 0.45 : 1;
+      const nextX = plat.x + plat.vx * speedFactor * dt;
       if (nextX <= plat.minX) {
         plat.dx = plat.minX - plat.x;
         plat.x = plat.minX;
@@ -604,8 +625,15 @@ function update(dt) {
     p.onGround = false;
   }
 
-  // Gravity
-  p.vy += GRAVITY * dt;
+  // Gravity & tide buoyancy/current when submerged
+  const inTide = p.y + p.radius > state.tideY;
+  if (inTide) {
+    p.vy += GRAVITY * 0.45 * dt;
+    p.vx += state.tideCurrent * dt;
+    p.vx *= Math.pow(0.92, dt * 60);
+  } else {
+    p.vy += GRAVITY * dt;
+  }
 
   const prevBottom = p.y + p.radius;
   p.x += p.vx * dt;
@@ -853,11 +881,28 @@ function drawMicrometerDial() {
   ctx.fillText("µm", cx, cy + 20);
 }
 
+function drawTide() {
+  if (state.tideY >= canvas.height) return;
+  const grad = ctx.createLinearGradient(0, state.tideY, 0, canvas.height);
+  grad.addColorStop(0, "rgba(14, 165, 233, 0.35)");
+  grad.addColorStop(1, "rgba(3, 105, 161, 0.6)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, state.tideY, canvas.width, canvas.height - state.tideY);
+
+  ctx.strokeStyle = "rgba(186, 230, 253, 0.65)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, state.tideY);
+  ctx.lineTo(canvas.width, state.tideY);
+  ctx.stroke();
+}
+
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawSandstoneEnvironment();
   drawMarblePlatforms();
   drawObstacles();
+  drawTide();
 
   if (state.target) {
     const t = state.target;
