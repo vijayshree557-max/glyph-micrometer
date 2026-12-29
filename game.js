@@ -123,36 +123,126 @@ function update(dt) {
   }
 }
 
-function drawGrid() {
-  ctx.strokeStyle = "#111827";
+function drawSandstoneEnvironment() {
+  const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  grad.addColorStop(0, "#d6b48a");
+  grad.addColorStop(0.5, "#c59b6d");
+  grad.addColorStop(1, "#a67c52");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Subtle sandstone strata lines
+  ctx.strokeStyle = "rgba(92, 61, 34, 0.14)";
   ctx.lineWidth = 1;
-  for (let x = 0; x <= canvas.width; x += 40) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, canvas.height);
-    ctx.stroke();
-  }
-  for (let y = 0; y <= canvas.height; y += 40) {
+  for (let y = 24; y < canvas.height; y += 28) {
     ctx.beginPath();
     ctx.moveTo(0, y);
-    ctx.lineTo(canvas.width, y);
+    ctx.lineTo(canvas.width, y + (y % 56 === 0 ? 4 : -4));
     ctx.stroke();
   }
 }
 
+function drawMarblePlatform() {
+  const px = 70;
+  const py = 55;
+  const pw = canvas.width - 140;
+  const ph = canvas.height - 110;
+
+  // Platform drop shadow
+  ctx.fillStyle = "rgba(43, 33, 24, 0.35)";
+  ctx.fillRect(px + 6, py + 8, pw, ph);
+
+  // Marble base
+  const mGrad = ctx.createLinearGradient(px, py, px + pw, py + ph);
+  mGrad.addColorStop(0, "#f5f3ef");
+  mGrad.addColorStop(0.5, "#e7e2d8");
+  mGrad.addColorStop(1, "#d8d0c3");
+  ctx.fillStyle = mGrad;
+  ctx.fillRect(px, py, pw, ph);
+
+  // Marble veins
+  ctx.strokeStyle = "rgba(130, 122, 110, 0.22)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(px + 30, py + 40);
+  ctx.bezierCurveTo(px + 180, py + 90, px + 260, py + 20, px + 440, py + 120);
+  ctx.moveTo(px + 120, py + ph - 40);
+  ctx.bezierCurveTo(px + 280, py + ph - 110, px + 420, py + ph - 30, px + pw - 40, py + ph - 90);
+  ctx.stroke();
+
+  // Platform border
+  ctx.strokeStyle = "#8c7a66";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(px, py, pw, ph);
+}
+
+function drawMicrometerDial() {
+  const cx = canvas.width - 68;
+  const cy = canvas.height - 68;
+  const r = 42;
+
+  // Dial housing
+  ctx.fillStyle = "#1e293b";
+  ctx.beginPath();
+  ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#f8fafc";
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Tick marks
+  ctx.strokeStyle = "#334155";
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < 12; i++) {
+    const ang = (i / 12) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(ang) * (r - 8), cy + Math.sin(ang) * (r - 8));
+    ctx.lineTo(cx + Math.cos(ang) * (r - 2), cy + Math.sin(ang) * (r - 2));
+    ctx.stroke();
+  }
+
+  // Needle angle reflects distance to target
+  let ratio = 0;
+  if (state.target) {
+    const dist = Math.hypot(state.player.x - state.target.x, state.player.y - state.target.y);
+    ratio = Math.max(0, Math.min(1, 1 - dist / 450));
+  }
+  const needleAngle = -Math.PI * 0.75 + ratio * Math.PI * 1.5;
+
+  ctx.strokeStyle = "#dc2626";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + Math.cos(needleAngle) * (r - 10), cy + Math.sin(needleAngle) * (r - 10));
+  ctx.stroke();
+
+  ctx.fillStyle = "#0f172a";
+  ctx.beginPath();
+  ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#475569";
+  ctx.font = "bold 9px ui-monospace, monospace";
+  ctx.textAlign = "center";
+  ctx.fillText("µm", cx, cy + 20);
+}
+
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  drawGrid();
+  drawSandstoneEnvironment();
+  drawMarblePlatform();
 
   if (state.target) {
     const t = state.target;
-    ctx.strokeStyle = "#f59e0b";
+    ctx.strokeStyle = "#b45309";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(t.x, t.y, t.radius, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.fillStyle = "#fbbf24";
+    ctx.fillStyle = "#92400e";
     ctx.font = "bold 22px ui-monospace, monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -160,8 +250,8 @@ function draw() {
   }
 
   const p = state.player;
-  ctx.strokeStyle = p.pulse > 0 ? "#4ade80" : "#38bdf8";
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = p.pulse > 0 ? "#16a34a" : "#0284c7";
+  ctx.lineWidth = 2.5;
   ctx.beginPath();
   ctx.arc(p.x, p.y, p.radius + p.pulse * 8, 0, Math.PI * 2);
   ctx.stroke();
@@ -177,6 +267,8 @@ function draw() {
   ctx.moveTo(p.x, p.y + p.radius - 4);
   ctx.lineTo(p.x, p.y + p.radius + 6);
   ctx.stroke();
+
+  drawMicrometerDial();
 }
 
 function loop(now) {
