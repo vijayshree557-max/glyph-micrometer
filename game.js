@@ -153,6 +153,7 @@ const LEVELS = [
       ],
       obstacles: [
         { x: 388, y: 366, w: 24, h: 44, type: "hazard" },
+        { type: "rotator", cx: 400, cy: 255, length: 90, angle: 0, omega: 1.8 },
       ],
     },
     {
@@ -167,6 +168,7 @@ const LEVELS = [
         { x: 260, y: 364, w: 26, h: 46, type: "bumper" },
         { x: 514, y: 364, w: 26, h: 46, type: "bumper" },
         { x: 388, y: 180, w: 24, h: 40, type: "hazard" },
+        { type: "rotator", cx: 400, cy: 310, length: 110, angle: 0.5, omega: -2.1 },
       ],
     },
     {
@@ -215,6 +217,8 @@ const LEVELS = [
       obstacles: [
         { x: 388, y: 366, w: 24, h: 44, type: "hazard" },
         { x: 388, y: 155, w: 24, h: 40, type: "bumper" },
+        { type: "rotator", cx: 270, cy: 240, length: 95, angle: 0, omega: 2.4 },
+        { type: "rotator", cx: 530, cy: 240, length: 95, angle: 1.2, omega: -2.4 },
       ],
     },
     {
@@ -267,6 +271,8 @@ const LEVELS = [
       obstacles: [
         { x: 388, y: 366, w: 24, h: 44, type: "bumper" },
         { x: 388, y: 185, w: 24, h: 40, type: "hazard" },
+        { type: "rotator", cx: 240, cy: 240, length: 105, angle: 0, omega: 2.6 },
+        { type: "rotator", cx: 560, cy: 240, length: 105, angle: 1.5, omega: -2.6 },
       ],
     },
   ],
@@ -630,8 +636,37 @@ function update(dt) {
     }
   }
 
-  // Obstacle collision detection (AABB vs circle)
+  // Obstacle collision detection (AABB vs circle & rotating beams)
   for (const obs of currentPhase().obstacles) {
+    if (obs.type === "rotator") {
+      obs.angle += obs.omega * dt;
+      const half = obs.length / 2;
+      const cos = Math.cos(obs.angle);
+      const sin = Math.sin(obs.angle);
+      const x1 = obs.cx - cos * half;
+      const y1 = obs.cy - sin * half;
+      const x2 = obs.cx + cos * half;
+      const y2 = obs.cy + sin * half;
+
+      const abx = x2 - x1;
+      const aby = y2 - y1;
+      const t = Math.max(0, Math.min(1, ((p.x - x1) * abx + (p.y - y1) * aby) / (abx * abx + aby * aby)));
+      const cx = x1 + t * abx;
+      const cy = y1 + t * aby;
+      const dx = p.x - cx;
+      const dy = p.y - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist < p.radius + 5 && dist > 0) {
+        const nx = dx / dist;
+        const ny = dy / dist;
+        p.x += nx * (p.radius + 5 - dist);
+        p.y += ny * (p.radius + 5 - dist);
+        p.vx = nx * 320;
+        p.vy = Math.min(-220, ny * 320);
+      }
+      continue;
+    }
+
     const closestX = Math.max(obs.x, Math.min(p.x, obs.x + obs.w));
     const closestY = Math.max(obs.y, Math.min(p.y, obs.y + obs.h));
     const dx = p.x - closestX;
@@ -735,6 +770,25 @@ function drawMarblePlatforms() {
 
 function drawObstacles() {
   for (const obs of currentPhase().obstacles) {
+    if (obs.type === "rotator") {
+      const half = obs.length / 2;
+      const cos = Math.cos(obs.angle);
+      const sin = Math.sin(obs.angle);
+      ctx.strokeStyle = "#f97316";
+      ctx.lineWidth = 8;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(obs.cx - cos * half, obs.cy - sin * half);
+      ctx.lineTo(obs.cx + cos * half, obs.cy + sin * half);
+      ctx.stroke();
+
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.arc(obs.cx, obs.cy, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineCap = "butt";
+      continue;
+    }
     if (obs.type === "bumper") {
       ctx.fillStyle = "#0284c7";
       ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
