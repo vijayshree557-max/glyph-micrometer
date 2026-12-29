@@ -3,8 +3,11 @@ const ctx = canvas.getContext("2d");
 const titleScreen = document.getElementById("titleScreen");
 const completeScreen = document.getElementById("completeScreen");
 const startBtn = document.getElementById("startBtn");
+const lvl1Btn = document.getElementById("lvl1Btn");
+const lvl2Btn = document.getElementById("lvl2Btn");
 const replayBtn = document.getElementById("replayBtn");
 const titleBtn = document.getElementById("titleBtn");
+const levelEl = document.getElementById("level");
 const phaseEl = document.getElementById("phase");
 const progressEl = document.getElementById("progress");
 const scoreEl = document.getElementById("score");
@@ -137,6 +140,138 @@ const PHASES = [
   },
 ];
 
+const LEVELS = [
+  PHASES,
+  [
+    {
+      goal: 4,
+      platforms: [
+        { x: 70, y: 410, w: 220, h: 36 },
+        { x: 290, y: 410, w: 220, h: 10, bridge: true },
+        { x: 510, y: 410, w: 220, h: 36 },
+        { x: 280, y: 300, w: 240, h: 20, vx: 110, minX: 170, maxX: 390 },
+      ],
+      obstacles: [
+        { x: 388, y: 366, w: 24, h: 44, type: "hazard" },
+      ],
+    },
+    {
+      goal: 4,
+      platforms: [
+        { x: 70, y: 410, w: 660, h: 36 },
+        { x: 130, y: 315, w: 150, h: 20, vx: 100, minX: 90, maxX: 210 },
+        { x: 520, y: 315, w: 150, h: 20, vx: -100, minX: 440, maxX: 560 },
+        { x: 320, y: 220, w: 160, h: 10, bridge: true },
+      ],
+      obstacles: [
+        { x: 260, y: 364, w: 26, h: 46, type: "bumper" },
+        { x: 514, y: 364, w: 26, h: 46, type: "bumper" },
+        { x: 388, y: 180, w: 24, h: 40, type: "hazard" },
+      ],
+    },
+    {
+      goal: 5,
+      platforms: [
+        { x: 70, y: 410, w: 200, h: 36 },
+        { x: 310, y: 410, w: 180, h: 10, bridge: true },
+        { x: 530, y: 410, w: 200, h: 36 },
+        { x: 140, y: 300, w: 140, h: 20 },
+        { x: 520, y: 300, w: 140, h: 20 },
+        { x: 320, y: 205, w: 160, h: 20, vx: 130, minX: 210, maxX: 430 },
+      ],
+      obstacles: [
+        { x: 198, y: 260, w: 24, h: 40, type: "hazard" },
+        { x: 578, y: 260, w: 24, h: 40, type: "hazard" },
+        { x: 388, y: 366, w: 24, h: 44, type: "bumper" },
+      ],
+    },
+    {
+      goal: 5,
+      platforms: [
+        { x: 70, y: 410, w: 660, h: 36 },
+        { x: 110, y: 325, w: 120, h: 20, vx: 95, minX: 80, maxX: 190 },
+        { x: 320, y: 260, w: 160, h: 10, bridge: true },
+        { x: 530, y: 200, w: 130, h: 20, vx: -115, minX: 450, maxX: 600 },
+      ],
+      obstacles: [
+        { x: 240, y: 364, w: 24, h: 46, type: "hazard" },
+        { x: 400, y: 364, w: 24, h: 46, type: "bumper" },
+        { x: 560, y: 364, w: 24, h: 46, type: "hazard" },
+        { x: 388, y: 220, w: 24, h: 40, type: "bumper" },
+      ],
+    },
+    {
+      goal: 5,
+      platforms: [
+        { x: 70, y: 410, w: 180, h: 36 },
+        { x: 250, y: 410, w: 100, h: 10, bridge: true },
+        { x: 350, y: 410, w: 100, h: 36 },
+        { x: 450, y: 410, w: 100, h: 10, bridge: true },
+        { x: 550, y: 410, w: 180, h: 36 },
+        { x: 200, y: 300, w: 140, h: 20, vx: 125, minX: 120, maxX: 280 },
+        { x: 460, y: 300, w: 140, h: 20, vx: -125, minX: 380, maxX: 540 },
+        { x: 330, y: 195, w: 140, h: 20 },
+      ],
+      obstacles: [
+        { x: 388, y: 366, w: 24, h: 44, type: "hazard" },
+        { x: 388, y: 155, w: 24, h: 40, type: "bumper" },
+      ],
+    },
+    {
+      goal: 6,
+      platforms: [
+        { x: 70, y: 410, w: 660, h: 36 },
+        { x: 120, y: 320, w: 120, h: 20 },
+        { x: 240, y: 320, w: 90, h: 10, bridge: true },
+        { x: 330, y: 255, w: 140, h: 20, vx: 140, minX: 230, maxX: 430 },
+        { x: 470, y: 185, w: 120, h: 20 },
+        { x: 590, y: 305, w: 120, h: 20 },
+      ],
+      obstacles: [
+        { x: 220, y: 364, w: 24, h: 46, type: "hazard" },
+        { x: 390, y: 364, w: 24, h: 46, type: "hazard" },
+        { x: 560, y: 364, w: 24, h: 46, type: "bumper" },
+        { x: 518, y: 145, w: 24, h: 40, type: "hazard" },
+      ],
+    },
+    {
+      goal: 6,
+      platforms: [
+        { x: 70, y: 410, w: 170, h: 36 },
+        { x: 560, y: 410, w: 170, h: 36 },
+        { x: 180, y: 320, w: 120, h: 20, vx: 130, minX: 100, maxX: 260 },
+        { x: 500, y: 320, w: 120, h: 20, vx: -130, minX: 420, maxX: 580 },
+        { x: 330, y: 240, w: 140, h: 10, bridge: true },
+        { x: 180, y: 165, w: 120, h: 20 },
+        { x: 500, y: 165, w: 120, h: 20 },
+      ],
+      obstacles: [
+        { x: 388, y: 200, w: 24, h: 40, type: "hazard" },
+        { x: 228, y: 125, w: 24, h: 40, type: "bumper" },
+        { x: 548, y: 125, w: 24, h: 40, type: "bumper" },
+      ],
+    },
+    {
+      goal: 7,
+      platforms: [
+        { x: 70, y: 410, w: 160, h: 36 },
+        { x: 230, y: 410, w: 100, h: 10, bridge: true },
+        { x: 330, y: 410, w: 140, h: 36 },
+        { x: 470, y: 410, w: 100, h: 10, bridge: true },
+        { x: 570, y: 410, w: 160, h: 36 },
+        { x: 160, y: 310, w: 120, h: 20, vx: 145, minX: 90, maxX: 250 },
+        { x: 520, y: 310, w: 120, h: 20, vx: -145, minX: 430, maxX: 590 },
+        { x: 340, y: 225, w: 120, h: 10, bridge: true },
+        { x: 330, y: 145, w: 140, h: 20, vx: 120, minX: 220, maxX: 440 },
+      ],
+      obstacles: [
+        { x: 388, y: 366, w: 24, h: 44, type: "bumper" },
+        { x: 388, y: 185, w: 24, h: 40, type: "hazard" },
+      ],
+    },
+  ],
+];
+
 const DIAL = {
   cx: canvas.width - 68,
   cy: canvas.height - 68,
@@ -151,6 +286,7 @@ const FRICTION = 0.86;
 
 const state = {
   running: false,
+  levelIndex: 0,
   phaseIndex: 0,
   score: 0,
   attempts: 0,
@@ -175,13 +311,15 @@ function loadProgress() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      return {
-        unlockedPhase: Math.max(1, Math.min(PHASES.length, parsed.unlockedPhase || 1)),
-        bestScores: Array.isArray(parsed.bestScores) ? parsed.bestScores : Array(PHASES.length).fill(0),
-      };
+      if (Array.isArray(parsed.levels)) return parsed;
     }
   } catch (_) {}
-  return { unlockedPhase: 1, bestScores: Array(PHASES.length).fill(0) };
+  return {
+    levels: LEVELS.map((lvl) => ({
+      unlockedPhase: 1,
+      bestScores: Array(lvl.length).fill(0),
+    })),
+  };
 }
 
 function saveProgress(progress) {
@@ -192,15 +330,21 @@ function saveProgress(progress) {
 
 const progress = loadProgress();
 
+function currentLevelProgress() {
+  return progress.levels[state.levelIndex];
+}
+
 function renderPhaseGrid() {
-  unlockedCountEl.textContent = progress.unlockedPhase;
+  const lp = currentLevelProgress();
+  const lvlPhases = LEVELS[state.levelIndex];
+  unlockedCountEl.textContent = lp.unlockedPhase;
   phaseGridEl.innerHTML = "";
-  PHASES.forEach((_, idx) => {
+  lvlPhases.forEach((_, idx) => {
     const btn = document.createElement("button");
-    const unlocked = idx < progress.unlockedPhase;
+    const unlocked = idx < lp.unlockedPhase;
     btn.className = "phase-btn";
     btn.disabled = !unlocked;
-    const best = progress.bestScores[idx] || 0;
+    const best = lp.bestScores[idx] || 0;
     btn.innerHTML = `<span>P${idx + 1}</span><small>${unlocked ? (best > 0 ? best : "OPEN") : "LOCKED"}</small>`;
     if (unlocked) {
       btn.addEventListener("click", () => startPhase(idx));
@@ -210,7 +354,7 @@ function renderPhaseGrid() {
 }
 
 function currentPhase() {
-  return PHASES[state.phaseIndex];
+  return LEVELS[state.levelIndex][state.phaseIndex];
 }
 
 function spawnTarget() {
@@ -226,7 +370,8 @@ function spawnTarget() {
 }
 
 function updateHud() {
-  phaseEl.textContent = `${state.phaseIndex + 1} / ${PHASES.length}`;
+  levelEl.textContent = state.levelIndex + 1;
+  phaseEl.textContent = `${state.phaseIndex + 1} / ${LEVELS[state.levelIndex].length}`;
   progressEl.textContent = `${state.hits} / ${currentPhase().goal}`;
   scoreEl.textContent = state.score;
   const pct = state.attempts === 0 ? 100 : Math.round((state.hits / state.attempts) * 100);
@@ -254,25 +399,36 @@ function startPhase(index = 0) {
 }
 
 function startGame() {
-  startPhase(progress.unlockedPhase - 1);
+  startPhase(currentLevelProgress().unlockedPhase - 1);
 }
 
 function completeChallenge() {
   state.running = false;
   const pct = state.attempts === 0 ? 100 : Math.round((state.hits / state.attempts) * 100);
+  const lp = currentLevelProgress();
+  const lvlPhases = LEVELS[state.levelIndex];
 
-  if (state.score > (progress.bestScores[state.phaseIndex] || 0)) {
-    progress.bestScores[state.phaseIndex] = state.score;
+  if (state.score > (lp.bestScores[state.phaseIndex] || 0)) {
+    lp.bestScores[state.phaseIndex] = state.score;
   }
-  if (state.phaseIndex + 1 >= progress.unlockedPhase && state.phaseIndex + 1 < PHASES.length) {
-    progress.unlockedPhase = state.phaseIndex + 2;
+  if (state.phaseIndex + 1 >= lp.unlockedPhase && state.phaseIndex + 1 < lvlPhases.length) {
+    lp.unlockedPhase = state.phaseIndex + 2;
   }
   saveProgress(progress);
   renderPhaseGrid();
 
   finalScoreEl.textContent = state.score;
-  bestPhaseScoreEl.textContent = progress.bestScores[state.phaseIndex] || state.score;
+  bestPhaseScoreEl.textContent = lp.bestScores[state.phaseIndex] || state.score;
   finalPrecisionEl.textContent = `${pct}%`;
+
+  const isLast = state.phaseIndex >= lvlPhases.length - 1;
+  completeEyebrowEl.textContent = isLast
+    ? `LEVEL ${state.levelIndex + 1} // ALL 8 PHASES COMPLETE`
+    : `LVL ${state.levelIndex + 1} PHASE 0${state.phaseIndex + 1} // COMPLETE`;
+  completeTitleEl.textContent = isLast ? `LEVEL ${state.levelIndex + 1} COMPLETE` : "PHASE CALIBRATED";
+  replayBtn.textContent = isLast ? "PLAY AGAIN" : "NEXT PHASE";
+  completeScreen.classList.remove("hidden");
+}
   finalPrecisionEl.textContent = `${pct}%`;
 
   const isLast = state.phaseIndex >= PHASES.length - 1;
@@ -333,8 +489,20 @@ window.addEventListener("keyup", (e) => {
 });
 
 startBtn.addEventListener("click", startGame);
+lvl1Btn.addEventListener("click", () => {
+  state.levelIndex = 0;
+  lvl1Btn.classList.add("active");
+  lvl2Btn.classList.remove("active");
+  renderPhaseGrid();
+});
+lvl2Btn.addEventListener("click", () => {
+  state.levelIndex = 1;
+  lvl2Btn.classList.add("active");
+  lvl1Btn.classList.remove("active");
+  renderPhaseGrid();
+});
 replayBtn.addEventListener("click", () => {
-  const next = state.phaseIndex >= PHASES.length - 1 ? 0 : state.phaseIndex + 1;
+  const next = state.phaseIndex >= LEVELS[state.levelIndex].length - 1 ? 0 : state.phaseIndex + 1;
   startPhase(next);
 });
 titleBtn.addEventListener("click", () => {
@@ -511,14 +679,20 @@ function update(dt) {
 
 function drawSandstoneEnvironment() {
   const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-  grad.addColorStop(0, "#d6b48a");
-  grad.addColorStop(0.5, "#c59b6d");
-  grad.addColorStop(1, "#a67c52");
+  if (state.levelIndex === 1) {
+    grad.addColorStop(0, "#8c583a");
+    grad.addColorStop(0.5, "#6b3e26");
+    grad.addColorStop(1, "#4a2818");
+  } else {
+    grad.addColorStop(0, "#d6b48a");
+    grad.addColorStop(0.5, "#c59b6d");
+    grad.addColorStop(1, "#a67c52");
+  }
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   // Subtle sandstone strata lines
-  ctx.strokeStyle = "rgba(92, 61, 34, 0.14)";
+  ctx.strokeStyle = state.levelIndex === 1 ? "rgba(255, 190, 140, 0.12)" : "rgba(92, 61, 34, 0.14)";
   ctx.lineWidth = 1;
   for (let y = 24; y < canvas.height; y += 28) {
     ctx.beginPath();

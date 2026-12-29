@@ -11,6 +11,7 @@
     <header class="hud">
       <div class="hud-brand">GLYPH MICROMETER</div>
       <div class="hud-stats">
+        <span>LEVEL: <strong id="level">1</strong></span>
         <span>PHASE: <strong id="phase">1 / 8</strong></span>
         <span>CHALLENGE: <strong id="progress">0 / 3</strong></span>
         <span>SCORE: <strong id="score">0</strong></span>
@@ -28,6 +29,10 @@
           <p class="subtitle">
             Align the micrometer reticle with incoming glyphs and lock in measurements.
           </p>
+          <div class="level-tabs">
+            <button id="lvl1Btn" class="level-tab active">LEVEL 1: CANYON</button>
+            <button id="lvl2Btn" class="level-tab">LEVEL 2: DUSK</button>
+          </div>
           <button id="startBtn" class="btn-primary">START GAME</button>
           <div class="phase-select">
             <h2>SELECT PHASE (<span id="unlockedCount">1</span> / 8 UNLOCKED)</h2>
