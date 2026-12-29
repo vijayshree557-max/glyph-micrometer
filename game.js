@@ -1,9 +1,16 @@
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 const titleScreen = document.getElementById("titleScreen");
+const completeScreen = document.getElementById("completeScreen");
 const startBtn = document.getElementById("startBtn");
+const replayBtn = document.getElementById("replayBtn");
+const progressEl = document.getElementById("progress");
 const scoreEl = document.getElementById("score");
 const precisionEl = document.getElementById("precision");
+const finalScoreEl = document.getElementById("finalScore");
+const finalPrecisionEl = document.getElementById("finalPrecision");
+
+const CHALLENGE_GOAL = 5;
 
 const GLYPHS = ["Δ", "Ω", "Σ", "Φ", "Ψ", "Λ", "Θ", "Ξ"];
 
@@ -64,6 +71,7 @@ function spawnTarget() {
 }
 
 function updateHud() {
+  progressEl.textContent = `${state.hits} / ${CHALLENGE_GOAL}`;
   scoreEl.textContent = state.score;
   const pct = state.attempts === 0 ? 100 : Math.round((state.hits / state.attempts) * 100);
   precisionEl.textContent = `${pct}%`;
@@ -74,6 +82,7 @@ function startGame() {
   state.score = 0;
   state.attempts = 0;
   state.hits = 0;
+  state.dialValue = 0;
   state.player.x = canvas.width / 2;
   state.player.y = 380;
   state.player.vx = 0;
@@ -83,6 +92,15 @@ function startGame() {
   spawnTarget();
   updateHud();
   titleScreen.classList.add("hidden");
+  completeScreen.classList.add("hidden");
+}
+
+function completeChallenge() {
+  state.running = false;
+  const pct = state.attempts === 0 ? 100 : Math.round((state.hits / state.attempts) * 100);
+  finalScoreEl.textContent = state.score;
+  finalPrecisionEl.textContent = `${pct}%`;
+  completeScreen.classList.remove("hidden");
 }
 
 function stopGame() {
@@ -103,6 +121,11 @@ function measureGlyph() {
     state.hits += 1;
     const bonus = Math.max(10, Math.round(100 - dist * 2));
     state.score += bonus;
+    if (state.hits >= CHALLENGE_GOAL) {
+      updateHud();
+      completeChallenge();
+      return;
+    }
     spawnTarget();
   }
   updateHud();
@@ -128,6 +151,7 @@ window.addEventListener("keyup", (e) => {
 });
 
 startBtn.addEventListener("click", startGame);
+replayBtn.addEventListener("click", startGame);
 
 function updateDialFromPointer(clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
