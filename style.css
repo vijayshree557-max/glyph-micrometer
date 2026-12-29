@@ -130,6 +130,77 @@ h1 {
   transform: translateY(0);
 }
 
+.btn-secondary {
+  background: #1e293b;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.btn-secondary:hover {
+  background: #334155;
+}
+
+.complete-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.phase-select {
+  margin-top: 20px;
+  text-align: left;
+}
+
+.phase-select h2 {
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  color: #64748b;
+  margin-bottom: 10px;
+}
+
+.phase-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.phase-btn {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #38bdf8;
+  border-radius: 6px;
+  padding: 8px 6px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.phase-btn:hover:not(:disabled) {
+  background: #0f172a;
+}
+
+.phase-btn:disabled {
+  opacity: 0.4;
+  border-color: #334155;
+  cursor: not-allowed;
+}
+
+.phase-btn small {
+  font-size: 0.68rem;
+  color: #94a3b8;
+}
+
 .controls-box {
   margin-top: 24px;
   padding-top: 18px;

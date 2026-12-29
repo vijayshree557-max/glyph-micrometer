@@ -29,6 +29,10 @@
             Align the micrometer reticle with incoming glyphs and lock in measurements.
           </p>
           <button id="startBtn" class="btn-primary">START GAME</button>
+          <div class="phase-select">
+            <h2>SELECT PHASE (<span id="unlockedCount">1</span> / 8 UNLOCKED)</h2>
+            <div id="phaseGrid" class="phase-grid"></div>
+          </div>
           <div class="controls-box">
             <h2>PLAYER CONTROLS</h2>
             <ul>
@@ -46,10 +50,14 @@
           <p id="completeEyebrow" class="eyebrow">PHASE 01 // COMPLETE</p>
           <h1 id="completeTitle">CALIBRATION COMPLETE</h1>
           <p class="subtitle">
-            Final Score: <strong id="finalScore">0</strong> &middot;
+            Phase Score: <strong id="finalScore">0</strong> &middot;
+            Best: <strong id="bestPhaseScore">0</strong> &middot;
             Precision: <strong id="finalPrecision">100%</strong>
           </p>
-          <button id="replayBtn" class="btn-primary">NEXT PHASE</button>
+          <div class="complete-actions">
+            <button id="replayBtn" class="btn-primary">NEXT PHASE</button>
+            <button id="titleBtn" class="btn-secondary">TITLE</button>
+          </div>
         </div>
       </div>
     </main>

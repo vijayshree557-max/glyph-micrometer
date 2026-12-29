@@ -4,14 +4,20 @@ const titleScreen = document.getElementById("titleScreen");
 const completeScreen = document.getElementById("completeScreen");
 const startBtn = document.getElementById("startBtn");
 const replayBtn = document.getElementById("replayBtn");
+const titleBtn = document.getElementById("titleBtn");
 const phaseEl = document.getElementById("phase");
 const progressEl = document.getElementById("progress");
 const scoreEl = document.getElementById("score");
 const precisionEl = document.getElementById("precision");
+const unlockedCountEl = document.getElementById("unlockedCount");
+const phaseGridEl = document.getElementById("phaseGrid");
 const completeEyebrowEl = document.getElementById("completeEyebrow");
 const completeTitleEl = document.getElementById("completeTitle");
 const finalScoreEl = document.getElementById("finalScore");
+const bestPhaseScoreEl = document.getElementById("bestPhaseScore");
 const finalPrecisionEl = document.getElementById("finalPrecision");
+
+const STORAGE_KEY = "glyphMicrometerProgress";
 
 const GLYPHS = ["Δ", "Ω", "Σ", "Φ", "Ψ", "Λ", "Θ", "Ξ"];
 
@@ -164,6 +170,45 @@ const state = {
   target: null,
 };
 
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        unlockedPhase: Math.max(1, Math.min(PHASES.length, parsed.unlockedPhase || 1)),
+        bestScores: Array.isArray(parsed.bestScores) ? parsed.bestScores : Array(PHASES.length).fill(0),
+      };
+    }
+  } catch (_) {}
+  return { unlockedPhase: 1, bestScores: Array(PHASES.length).fill(0) };
+}
+
+function saveProgress(progress) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  } catch (_) {}
+}
+
+const progress = loadProgress();
+
+function renderPhaseGrid() {
+  unlockedCountEl.textContent = progress.unlockedPhase;
+  phaseGridEl.innerHTML = "";
+  PHASES.forEach((_, idx) => {
+    const btn = document.createElement("button");
+    const unlocked = idx < progress.unlockedPhase;
+    btn.className = "phase-btn";
+    btn.disabled = !unlocked;
+    const best = progress.bestScores[idx] || 0;
+    btn.innerHTML = `<span>P${idx + 1}</span><small>${unlocked ? (best > 0 ? best : "OPEN") : "LOCKED"}</small>`;
+    if (unlocked) {
+      btn.addEventListener("click", () => startPhase(idx));
+    }
+    phaseGridEl.appendChild(btn);
+  });
+}
+
 function currentPhase() {
   return PHASES[state.phaseIndex];
 }
@@ -191,10 +236,8 @@ function updateHud() {
 function startPhase(index = 0) {
   state.phaseIndex = index;
   state.running = true;
-  if (index === 0) {
-    state.score = 0;
-    state.attempts = 0;
-  }
+  state.score = 0;
+  state.attempts = 0;
   state.hits = 0;
   state.dialValue = 0;
   const startPlat = currentPhase().platforms[0];
@@ -211,13 +254,25 @@ function startPhase(index = 0) {
 }
 
 function startGame() {
-  startPhase(0);
+  startPhase(progress.unlockedPhase - 1);
 }
 
 function completeChallenge() {
   state.running = false;
   const pct = state.attempts === 0 ? 100 : Math.round((state.hits / state.attempts) * 100);
+
+  if (state.score > (progress.bestScores[state.phaseIndex] || 0)) {
+    progress.bestScores[state.phaseIndex] = state.score;
+  }
+  if (state.phaseIndex + 1 >= progress.unlockedPhase && state.phaseIndex + 1 < PHASES.length) {
+    progress.unlockedPhase = state.phaseIndex + 2;
+  }
+  saveProgress(progress);
+  renderPhaseGrid();
+
   finalScoreEl.textContent = state.score;
+  bestPhaseScoreEl.textContent = progress.bestScores[state.phaseIndex] || state.score;
+  finalPrecisionEl.textContent = `${pct}%`;
   finalPrecisionEl.textContent = `${pct}%`;
 
   const isLast = state.phaseIndex >= PHASES.length - 1;
@@ -231,6 +286,7 @@ function completeChallenge() {
 
 function stopGame() {
   state.running = false;
+  renderPhaseGrid();
   titleScreen.classList.remove("hidden");
 }
 
@@ -281,6 +337,12 @@ replayBtn.addEventListener("click", () => {
   const next = state.phaseIndex >= PHASES.length - 1 ? 0 : state.phaseIndex + 1;
   startPhase(next);
 });
+titleBtn.addEventListener("click", () => {
+  completeScreen.classList.add("hidden");
+  stopGame();
+});
+
+renderPhaseGrid();
 
 function updateDialFromPointer(clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
