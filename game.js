@@ -27,7 +27,9 @@ const PHASES = [
   {
     goal: 3,
     platforms: [
-      { x: 70, y: 410, w: 660, h: 36 },
+      { x: 70, y: 410, w: 240, h: 36 },
+      { x: 310, y: 410, w: 180, h: 10, bridge: true },
+      { x: 490, y: 410, w: 240, h: 36 },
       { x: 130, y: 315, w: 200, h: 20 },
       { x: 470, y: 315, w: 200, h: 20 },
     ],
@@ -37,25 +39,26 @@ const PHASES = [
     goal: 4,
     platforms: [
       { x: 70, y: 410, w: 660, h: 36 },
-      { x: 120, y: 320, w: 180, h: 20 },
-      { x: 310, y: 245, w: 180, h: 20 },
-      { x: 500, y: 320, w: 180, h: 20 },
+      { x: 120, y: 320, w: 170, h: 20 },
+      { x: 310, y: 245, w: 180, h: 20, vx: 90, minX: 220, maxX: 400 },
+      { x: 510, y: 320, w: 170, h: 20 },
     ],
     obstacles: [
       { x: 280, y: 366, w: 24, h: 44 },
-      { x: 496, y: 366, w: 24, h: 44 },
+      { x: 496, y: 366, w: 24, h: 44, type: "bumper" },
     ],
   },
   {
     goal: 4,
     platforms: [
       { x: 70, y: 410, w: 660, h: 36 },
-      { x: 130, y: 315, w: 180, h: 20 },
+      { x: 130, y: 315, w: 160, h: 20 },
+      { x: 290, y: 315, w: 180, h: 10, bridge: true },
       { x: 470, y: 295, w: 190, h: 20 },
-      { x: 290, y: 205, w: 210, h: 20 },
+      { x: 290, y: 205, w: 210, h: 20, vx: 110, minX: 180, maxX: 410 },
     ],
     obstacles: [
-      { x: 350, y: 362, w: 28, h: 48 },
+      { x: 350, y: 362, w: 28, h: 48, type: "bumper" },
       { x: 205, y: 275, w: 24, h: 40 },
       { x: 550, y: 255, w: 24, h: 40 },
     ],
@@ -63,49 +66,50 @@ const PHASES = [
   {
     goal: 5,
     platforms: [
-      { x: 70, y: 410, w: 260, h: 36 },
-      { x: 470, y: 410, w: 260, h: 36 },
-      { x: 220, y: 315, w: 150, h: 20 },
-      { x: 430, y: 315, w: 150, h: 20 },
+      { x: 70, y: 410, w: 250, h: 36 },
+      { x: 320, y: 410, w: 160, h: 10, bridge: true },
+      { x: 480, y: 410, w: 250, h: 36 },
+      { x: 210, y: 315, w: 150, h: 20, vx: 80, minX: 130, maxX: 280 },
+      { x: 440, y: 315, w: 150, h: 20, vx: -80, minX: 370, maxX: 520 },
       { x: 310, y: 215, w: 180, h: 20 },
     ],
     obstacles: [
-      { x: 200, y: 366, w: 24, h: 44 },
-      { x: 576, y: 366, w: 24, h: 44 },
-      { x: 388, y: 175, w: 24, h: 40 },
+      { x: 200, y: 366, w: 24, h: 44, type: "bumper" },
+      { x: 576, y: 366, w: 24, h: 44, type: "bumper" },
+      { x: 388, y: 175, w: 24, h: 40, type: "hazard" },
     ],
   },
   {
     goal: 5,
     platforms: [
       { x: 70, y: 410, w: 660, h: 36 },
-      { x: 110, y: 325, w: 130, h: 20 },
-      { x: 290, y: 260, w: 130, h: 20 },
+      { x: 110, y: 325, w: 120, h: 20 },
+      { x: 230, y: 325, w: 90, h: 10, bridge: true },
+      { x: 320, y: 260, w: 130, h: 20, vx: 120, minX: 250, maxX: 430 },
       { x: 470, y: 195, w: 130, h: 20 },
       { x: 590, y: 310, w: 130, h: 20 },
     ],
     obstacles: [
-      { x: 230, y: 364, w: 26, h: 46 },
-      { x: 410, y: 364, w: 26, h: 46 },
-      { x: 345, y: 220, w: 22, h: 40 },
+      { x: 230, y: 364, w: 26, h: 46, type: "hazard" },
+      { x: 410, y: 364, w: 26, h: 46, type: "bumper" },
       { x: 525, y: 155, w: 22, h: 40 },
     ],
   },
   {
     goal: 6,
     platforms: [
-      { x: 70, y: 410, w: 200, h: 36 },
-      { x: 310, y: 410, w: 180, h: 36 },
-      { x: 530, y: 410, w: 200, h: 36 },
-      { x: 150, y: 300, w: 140, h: 20 },
+      { x: 70, y: 410, w: 190, h: 36 },
+      { x: 260, y: 410, w: 90, h: 10, bridge: true },
+      { x: 350, y: 410, w: 100, h: 36 },
+      { x: 450, y: 410, w: 90, h: 10, bridge: true },
+      { x: 540, y: 410, w: 190, h: 36 },
+      { x: 150, y: 300, w: 140, h: 20, vx: 95, minX: 100, maxX: 240 },
       { x: 330, y: 225, w: 140, h: 20 },
-      { x: 510, y: 300, w: 140, h: 20 },
+      { x: 510, y: 300, w: 140, h: 20, vx: -95, minX: 440, maxX: 570 },
     ],
     obstacles: [
-      { x: 210, y: 260, w: 22, h: 40 },
-      { x: 389, y: 185, w: 22, h: 40 },
-      { x: 568, y: 260, w: 22, h: 40 },
-      { x: 389, y: 366, w: 22, h: 44 },
+      { x: 389, y: 185, w: 22, h: 40, type: "hazard" },
+      { x: 389, y: 366, w: 22, h: 44, type: "bumper" },
     ],
   },
   {
@@ -113,18 +117,16 @@ const PHASES = [
     platforms: [
       { x: 70, y: 410, w: 180, h: 36 },
       { x: 550, y: 410, w: 180, h: 36 },
-      { x: 170, y: 320, w: 120, h: 20 },
-      { x: 510, y: 320, w: 120, h: 20 },
-      { x: 340, y: 255, w: 120, h: 20 },
+      { x: 170, y: 320, w: 110, h: 20, vx: 100, minX: 110, maxX: 240 },
+      { x: 520, y: 320, w: 110, h: 20, vx: -100, minX: 450, maxX: 580 },
+      { x: 340, y: 255, w: 120, h: 10, bridge: true },
       { x: 190, y: 175, w: 120, h: 20 },
       { x: 490, y: 175, w: 120, h: 20 },
     ],
     obstacles: [
-      { x: 220, y: 280, w: 22, h: 40 },
-      { x: 558, y: 280, w: 22, h: 40 },
-      { x: 389, y: 215, w: 22, h: 40 },
-      { x: 240, y: 135, w: 22, h: 40 },
-      { x: 538, y: 135, w: 22, h: 40 },
+      { x: 389, y: 215, w: 22, h: 40, type: "bumper" },
+      { x: 240, y: 135, w: 22, h: 40, type: "hazard" },
+      { x: 538, y: 135, w: 22, h: 40, type: "hazard" },
     ],
   },
 ];
@@ -320,6 +322,26 @@ function update(dt) {
 
   const p = state.player;
 
+  // Update moving platforms
+  for (const plat of currentPhase().platforms) {
+    plat.dx = 0;
+    if (plat.vx) {
+      const nextX = plat.x + plat.vx * dt;
+      if (nextX <= plat.minX) {
+        plat.dx = plat.minX - plat.x;
+        plat.x = plat.minX;
+        plat.vx = Math.abs(plat.vx);
+      } else if (nextX >= plat.maxX) {
+        plat.dx = plat.maxX - plat.x;
+        plat.x = plat.maxX;
+        plat.vx = -Math.abs(plat.vx);
+      } else {
+        plat.dx = nextX - plat.x;
+        plat.x = nextX;
+      }
+    }
+  }
+
   // Dial rotation with Q / E
   if (state.keys.has("q")) state.dialValue = Math.max(-1, state.dialValue - 1.8 * dt);
   if (state.keys.has("e")) state.dialValue = Math.min(1, state.dialValue + 1.8 * dt);
@@ -372,6 +394,7 @@ function update(dt) {
         p.y = plat.y - p.radius;
         p.vy = 0;
         p.onGround = true;
+        if (plat.dx) p.x += plat.dx;
         break;
       }
     }
@@ -385,12 +408,23 @@ function update(dt) {
     const dy = p.y - closestY;
     const dist = Math.hypot(dx, dy);
     if (dist < p.radius && dist > 0) {
+      if (obs.type === "hazard") {
+        const startPlat = currentPhase().platforms[0];
+        p.x = startPlat.x + startPlat.w / 2;
+        p.y = startPlat.y - p.radius - 4;
+        p.vx = 0;
+        p.vy = 0;
+        break;
+      }
       const overlap = p.radius - dist;
       const nx = dx / dist;
       const ny = dy / dist;
       p.x += nx * overlap;
       p.y += ny * overlap;
-      if (Math.abs(nx) > Math.abs(ny)) {
+      if (obs.type === "bumper") {
+        p.vx = nx * 360;
+        p.vy = Math.min(-240, ny * 360);
+      } else if (Math.abs(nx) > Math.abs(ny)) {
         p.vx = -p.vx * 0.4;
       } else if (ny < 0) {
         p.vy = 0;
@@ -457,17 +491,27 @@ function drawMarblePlatforms() {
     ctx.stroke();
 
     // Platform border
-    ctx.strokeStyle = "#8c7a66";
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = plat.bridge ? "#b45309" : "#8c7a66";
+    ctx.lineWidth = plat.bridge ? 2 : 2.5;
     ctx.strokeRect(px, py, pw, ph);
   }
 }
 
 function drawObstacles() {
   for (const obs of currentPhase().obstacles) {
-    ctx.fillStyle = "#5c3d22";
-    ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
-    ctx.strokeStyle = "#3b2614";
+    if (obs.type === "bumper") {
+      ctx.fillStyle = "#0284c7";
+      ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+      ctx.strokeStyle = "#e0f2fe";
+    } else if (obs.type === "hazard") {
+      ctx.fillStyle = "#dc2626";
+      ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+      ctx.strokeStyle = "#7f1d1d";
+    } else {
+      ctx.fillStyle = "#5c3d22";
+      ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+      ctx.strokeStyle = "#3b2614";
+    }
     ctx.lineWidth = 2;
     ctx.strokeRect(obs.x, obs.y, obs.w, obs.h);
   }
@@ -541,6 +585,26 @@ function draw() {
   }
 
   const p = state.player;
+
+  // Update moving platforms
+  for (const plat of currentPhase().platforms) {
+    plat.dx = 0;
+    if (plat.vx) {
+      const nextX = plat.x + plat.vx * dt;
+      if (nextX <= plat.minX) {
+        plat.dx = plat.minX - plat.x;
+        plat.x = plat.minX;
+        plat.vx = Math.abs(plat.vx);
+      } else if (nextX >= plat.maxX) {
+        plat.dx = plat.maxX - plat.x;
+        plat.x = plat.maxX;
+        plat.vx = -Math.abs(plat.vx);
+      } else {
+        plat.dx = nextX - plat.x;
+        plat.x = nextX;
+      }
+    }
+  }
   const sphereGrad = ctx.createRadialGradient(
     p.x - p.radius * 0.35,
     p.y - p.radius * 0.35,
